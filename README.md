@@ -1,47 +1,74 @@
 # Radar
 
-**🇧🇷 Português** · [🇺🇸 English](#-english)
-
-> Encontre comércios sem site na sua cidade, gere o site com IA e publique em um link.
-
-**Site:** https://radar.mydevhub.club
+**[Português](#português) · [English](#english)**
 
 ![Hero 3D do Radar: mapa do Brasil sobre um radar](assets/hero-3d.gif)
 
-Este repositório é a vitrine do projeto. O código-fonte do produto fica em um repositório privado.
+---
 
-## O que é
+## Português
 
-Muitos comércios de bairro ainda não têm site: barbearias, pet shops, padarias, estúdios. Quem faz sites perde horas procurando esses comércios um a um e montando uma proposta do zero.
+**Encontre comércios sem site, gere o site com IA e publique em um link.**
 
-O Radar junta as duas pontas. Ele mostra quem ainda não tem site em uma cidade, monta um site pronto para o comércio e publica em um link, para o profissional mostrar ao dono e cobrar uma mensalidade.
+O Radar é uma plataforma SaaS que ajuda pequenos negócios a saírem do "só Google" e terem o próprio site profissional, gerado com inteligência artificial e publicado em minutos. Feito para quem quer montar um negócio de criação de sites com renda recorrente, sem precisar programar.
 
-O produto está em acesso antecipado. Hoje estão no ar a landing, a lista de espera, o cadastro e o painel inicial.
+🔗 **No ar:** https://radar.mydevhub.club
 
-## Telas
+> Este repositório é a vitrine do projeto. O código-fonte do produto fica em um repositório privado.
 
-**Computador**
+### O que a plataforma faz
+- Gera o site pronto com IA, adaptado ao tipo de comércio (barbearia, ótica, lanchonete e outros).
+- Publica em um link, com domínio próprio ou subdomínio e SSL automático.
+- Cobrança automática recorrente por Pix, com fatura e corte/religamento automático.
+- Painel de acesso do cliente (white-label): o dono do comércio edita textos, fotos, preços e horários do próprio site.
+- SEO automático em cada site: dados estruturados (LocalBusiness), sitemap e páginas prontas para o Google.
 
-![Landing no computador](assets/pc-hero.jpg)
-![Exemplos de sites gerados](assets/pc-exemplos.jpg)
-![Criar conta](assets/pc-criar-conta.jpg)
-![Painel](assets/pc-app.jpg)
+### Capturas de tela
 
-**Celular**
+> Todas as telas usam dados de exemplo. O "Café Aurora" é um negócio fictício criado só para esta demonstração.
 
-![Telas no celular](assets/celular.jpg)
+**Página inicial**
 
-## Stack
+![Página inicial do Radar no computador](assets/landing-pc.jpg)
 
-| Camada | Tecnologia |
-| --- | --- |
-| Interface | React, Vite |
-| 3D e animação | Three.js (shaders próprios), GSAP, Lenis |
-| Login e banco | Firebase Authentication, Cloud Firestore |
-| Entrega e proteção | Cloudflare Pages, Turnstile, WAF |
-| Servidor | Node.js em VPS, atrás de Cloudflare Tunnel |
+<img src="assets/landing-celular.jpg" alt="Página inicial do Radar no celular" width="300">
 
-## Arquitetura
+**Site gerado pela IA: Café Aurora, no computador e no celular**
+
+![Site do Café Aurora no computador e no celular](assets/cafe-aurora-pc-celular.jpg)
+
+<details>
+<summary>Ver a página inteira</summary>
+
+![Página completa do site do Café Aurora](assets/cafe-aurora-pagina.jpg)
+
+</details>
+
+**Painel de acesso do cliente (white-label)**
+
+![Painel do cliente: edição do site com prévia ao vivo](assets/painel-cliente.jpg)
+
+![Entrada do painel do cliente com código por e-mail, sem senha](assets/painel-cliente-entrar.jpg)
+
+**Como o site aparece no Google e no WhatsApp**
+
+![Prévia do site no Google e no WhatsApp](assets/seo-google-whatsapp.jpg)
+
+### Destaques de engenharia
+- **Isolamento de dados no servidor:** cada cliente acessa apenas o próprio site; permissões validadas no backend.
+- **Autenticação sem senha** no painel do cliente, por código de uso único, com limite de tentativas e expiração.
+- **Cobrança recorrente** com gateway de pagamento (Pix), fatura única por cliente e religamento automático.
+- **Geração de sites com IA** com pré-renderização, para carregarem prontos e serem lidos pelo Google.
+- **White-label:** cada site e painel leva a marca do revendedor, não a da plataforma.
+
+### Tecnologias
+- **Front-end:** React, Vite, Three.js
+- **Back-end:** Node.js
+- **Banco de dados e autenticação:** Firebase (Authentication e Cloud Firestore)
+- **Pagamentos:** Pix (gateway Asaas)
+- **Infraestrutura:** Cloudflare (Pages, Workers, SSL)
+
+### Arquitetura
 
 ```mermaid
 flowchart LR
@@ -56,51 +83,72 @@ flowchart LR
 ```
 
 - O navegador só recebe chaves públicas. Tudo que é secreto fica no servidor.
-- O banco recusa por padrão: cada pessoa só lê e edita o próprio perfil.
+- O banco recusa por padrão: cada pessoa só lê e edita o que é dela.
 - A API não abre porta para a internet. Ela só é alcançada pelo túnel do Cloudflare.
-
-## Desafios técnicos
-
-**Tela preta no iPhone (perda de contexto do WebGL).** O Safari do iOS pode derrubar o contexto WebGL quando falta memória, e a página ficava preta. A solução: uma imagem estática ocupa o lugar do 3D até a cena provar que desenhou quadros de verdade (os pixels são lidos e conferidos). Se o contexto cai, a imagem volta na hora e a cena é recriada em modo leve. Se cair de novo, fica só a imagem. A tela nunca fica preta.
-
-**60 fps no celular sem perder nitidez.** O custo foi cortado onde o olho não percebe: brilho calculado em meia resolução, texturas menores, menos partículas e antisserrilhamento mais leve. A resolução do que é nítido (linhas e bordas) foi mantida. Um regulador mede o tempo dos quadros e reduz a carga sozinho em aparelhos mais fracos.
-
-**Carregamento rápido com 3D sob demanda.** O texto e os botões aparecem primeiro, direto do HTML e do CSS. A biblioteca 3D só é baixada depois da primeira pintura, e as fotos dos exemplos só quando a seção entra na tela. Quem prefere menos movimento recebe a versão estática.
-
-**Segurança em camadas.** Cloudflare na frente (WAF, limite de pedidos, Turnstile nos formulários), regras do Firestore testadas em emulador, Content-Security-Policy restrita com scripts liberados por hash, chaves públicas restritas por domínio e servidor acessível só por túnel.
-
-## Sobre mim
-
-**João Pedro Félix**, desenvolvedor, Itumbiara-GO.
-Contato: joaopedrofelix.dev@gmail.com
 
 ---
 
-## 🇺🇸 English
+## English
 
-> Find local businesses with no website, generate the site with AI and publish it on a link.
+**Find local businesses without a website, generate the site with AI, and publish it in one link.**
 
-**Live site:** https://radar.mydevhub.club
+Radar is a SaaS platform that helps small businesses move beyond "just Google" and get their own professional website, generated with AI and published in minutes. Built for anyone who wants to start a website-creation business with recurring revenue, without needing to code.
 
-This repository is a showcase. The product source code lives in a private repository.
+🔗 **Live:** https://radar.mydevhub.club
 
-### What it is
+> This repository is the project showcase. The product source code lives in a private repository.
 
-Many neighbourhood businesses still have no website: barbershops, pet shops, bakeries, studios. People who build websites lose hours hunting for those businesses one by one and writing each proposal from scratch.
+### What it does
+- Generates a ready-made site with AI, tailored to the type of business (barbershop, optical store, diner, and more).
+- Publishes it to a link, with a custom domain or subdomain and automatic SSL.
+- Automated recurring billing via Pix, with invoicing and automatic suspend/resume.
+- Client access panel (white-label): the business owner edits text, photos, prices, and hours of their own site.
+- Automatic SEO on every site: structured data (LocalBusiness), sitemap, and pages ready for Google.
 
-Radar connects both ends. It shows which businesses in a city have no website, builds a ready-made site for each one and publishes it on a link, so the professional can show it to the owner and charge a monthly fee.
+### Screenshots
 
-The product is in early access. The landing page, waitlist, sign-up and first dashboard are live today.
+> All screens use sample data. "Café Aurora" is a fictional business created only for this demo.
 
-### Stack
+**Landing page**
 
-| Layer | Technology |
-| --- | --- |
-| Interface | React, Vite |
-| 3D and motion | Three.js (custom shaders), GSAP, Lenis |
-| Auth and database | Firebase Authentication, Cloud Firestore |
-| Delivery and protection | Cloudflare Pages, Turnstile, WAF |
-| Server | Node.js on a VPS, behind Cloudflare Tunnel |
+![Radar landing page on desktop](assets/landing-pc.jpg)
+
+<img src="assets/landing-celular.jpg" alt="Radar landing page on mobile" width="300">
+
+**AI-generated site: Café Aurora, on desktop and mobile**
+
+![Café Aurora site on desktop and mobile](assets/cafe-aurora-pc-celular.jpg)
+
+<details>
+<summary>See the full page</summary>
+
+![Full page of the Café Aurora site](assets/cafe-aurora-pagina.jpg)
+
+</details>
+
+**Client access panel (white-label)**
+
+![Client panel: editing the site with a live preview](assets/painel-cliente.jpg)
+
+![Client panel sign-in with an e-mailed code, no password](assets/painel-cliente-entrar.jpg)
+
+**How the site shows up on Google and WhatsApp**
+
+![Site preview on Google and WhatsApp](assets/seo-google-whatsapp.jpg)
+
+### Engineering highlights
+- **Server-side data isolation:** each client can only access their own site; permissions validated on the backend.
+- **Passwordless authentication** in the client panel via one-time code, with attempt limits and expiration.
+- **Recurring billing** with a payment gateway (Pix), one invoice per client, and automatic resume.
+- **AI site generation** with pre-rendering, so pages load ready and are readable by Google.
+- **White-label:** each site and panel carries the reseller's brand, not the platform's.
+
+### Tech stack
+- **Front-end:** React, Vite, Three.js
+- **Back-end:** Node.js
+- **Database & auth:** Firebase (Authentication and Cloud Firestore)
+- **Payments:** Pix (Asaas gateway)
+- **Infrastructure:** Cloudflare (Pages, Workers, SSL)
 
 ### Architecture
 
@@ -117,24 +165,11 @@ flowchart LR
 ```
 
 - The browser only ever receives public keys. Anything secret stays on the server.
-- The database denies by default: each person can only read and edit their own profile.
-- The API exposes no port to the internet. It is reachable only through the Cloudflare tunnel.
-
-### Technical challenges
-
-**Black screen on iPhone (WebGL context loss).** iOS Safari can drop the WebGL context under memory pressure, which left the page black. The fix: a static image holds the place of the 3D scene until the scene proves it has drawn real frames (pixels are read back and checked). If the context is lost, the image returns instantly and the scene is rebuilt in a lighter mode. If it fails again, the image stays. The screen is never black.
-
-**60 fps on mobile without losing sharpness.** Cost was cut where the eye does not notice: bloom at half resolution, smaller textures, fewer particles and lighter antialiasing. The resolution of what must look sharp (lines and edges) was kept. A governor measures frame time and lowers the load by itself on weaker devices.
-
-**Fast load with on-demand 3D.** Text and buttons paint first, straight from HTML and CSS. The 3D library is fetched only after first paint, and the example photos only when their section scrolls into view. Visitors who prefer reduced motion get the static version.
-
-**Layered security.** Cloudflare in front (WAF, rate limiting, Turnstile on forms), Firestore rules tested in the emulator, a strict Content-Security-Policy with hash-allowed scripts, public keys restricted by domain and a server reachable only through a tunnel.
-
-### About me
-
-**João Pedro Félix**, developer, Itumbiara-GO, Brazil.
-Contact: joaopedrofelix.dev@gmail.com
+- The database denies by default: each person can only read and edit their own data.
+- The API opens no port to the internet. It is reachable only through the Cloudflare tunnel.
 
 ---
 
-© João Pedro Félix. Todos os direitos reservados. As imagens deste repositório mostram comércios fictícios.
+## Autor / Author
+Desenvolvido por / Built by **João Pedro Félix**, desenvolvedor web / web developer.
+🌐 https://mydevhub.club
